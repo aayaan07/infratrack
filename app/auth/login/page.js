@@ -7,14 +7,17 @@ export default function LoginPage() {
             {/* Left: Branding / Hero */}
             <div className="hidden lg:flex flex-col justify-center items-center bg-primary/5 relative overflow-hidden p-12">
                 <div className="relative z-10 text-center space-y-6 max-w-lg">
-                    <div className="inline-block p-3 rounded-full bg-primary/10 mb-4">
-                        {/* Placeholder Logo */}
-                        <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white font-bold text-xl">
-                            U
-                        </div>
+                    <div className="inline-block p-4 rounded-full bg-white/10 mb-4 backdrop-blur-sm">
+                        <Image
+                            src="/logo.png"
+                            alt="InfraTrack Logo"
+                            width={100}
+                            height={100}
+                            className="w-24 h-24 object-contain"
+                        />
                     </div>
                     <h1 className="text-4xl font-extrabold tracking-tight text-foreground">
-                        Campus Issues Portal
+                        InfraTrack
                     </h1>
                     <p className="text-lg text-muted-foreground">
                         A centralized platform for students and authorities to report, track, and resolve campus infrastructure issues efficiently.

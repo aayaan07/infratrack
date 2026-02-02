@@ -249,7 +249,11 @@ export default function AdminComplaintDetailsPage() {
                                     <h4 className="text-sm font-semibold text-muted-foreground mb-1">Location</h4>
                                     <div className="flex items-center gap-2">
                                         <MapPin className="w-4 h-4 text-primary" />
-                                        <span className="text-sm">{complaint.location}</span>
+                                        <span className="text-sm">
+                                            {typeof complaint.location === 'object'
+                                                ? `${complaint.location?.building || ''} ${complaint.location?.floor ? `, ${complaint.location.floor}` : ''} ${complaint.location?.room ? `, ${complaint.location.room}` : ''}`
+                                                : complaint.location}
+                                        </span>
                                     </div>
                                 </div>
                                 <div>

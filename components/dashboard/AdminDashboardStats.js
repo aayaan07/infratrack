@@ -1,13 +1,16 @@
-"use client"
-
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { AlertCircle, CheckCircle2, Clock, XCircle } from "lucide-react"
 
-export function AdminDashboardStats() {
+export function AdminDashboardStats({ complaints = [] }) {
+    const total = complaints.length
+    const resolved = complaints.filter(c => c.status === "Resolved" || c.status === "Closed").length
+    const pending = complaints.filter(c => c.status === "Pending").length
+    const rejected = complaints.filter(c => c.status === "Rejected").length
+
     const stats = [
         {
             title: "Total Complaints",
-            value: "258",
+            value: total,
             description: "All time reported",
             icon: AlertCircle,
             color: "text-primary",
@@ -15,7 +18,7 @@ export function AdminDashboardStats() {
         },
         {
             title: "Complaints Resolved",
-            value: "142",
+            value: resolved,
             description: "Successfully closed",
             icon: CheckCircle2,
             color: "text-green-600",
@@ -23,7 +26,7 @@ export function AdminDashboardStats() {
         },
         {
             title: "Pending",
-            value: "45",
+            value: pending,
             description: "Awaiting action",
             icon: Clock,
             color: "text-amber-500",
@@ -31,7 +34,7 @@ export function AdminDashboardStats() {
         },
         {
             title: "Rejected",
-            value: "71",
+            value: rejected,
             description: "Invalid or duplicate",
             icon: XCircle,
             color: "text-red-500",

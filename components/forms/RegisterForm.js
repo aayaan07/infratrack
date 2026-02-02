@@ -15,12 +15,17 @@ import {
     CardTitle,
 } from "@/components/ui/card"
 import { Check, ChevronRight, ChevronLeft, User, Shield } from "lucide-react"
+import { useAuth } from "@/context/AuthContext"
+import { db } from "@/lib/firebase"
+import { doc, setDoc, serverTimestamp } from "firebase/firestore"
 
 export function RegisterForm() {
     const router = useRouter()
     const [step, setStep] = useState(1)
     const [role, setRole] = useState("student")
     const [loading, setLoading] = useState(false)
+    const [error, setError] = useState("")
+    const { signup } = useAuth()
 
     // Form State
     const [formData, setFormData] = useState({
@@ -47,10 +52,50 @@ export function RegisterForm() {
 
     const handleSubmit = async (e) => {
         e.preventDefault()
+        setError("")
+
+        if (formData.password !== formData.confirmPassword) {
+            setError("Passwords do not match")
+            return
+        }
+
+        if (formData.password.length < 6) {
+            setError("Password must be at least 6 characters")
+            return
+        }
+
+        // Validate Admin Code
+        if (role === 'faculty') {
+            const secretKey = process.env.NEXT_PUBLIC_ADMIN_SECRET_KEY || "IILM_ADMIN_2024"
+            if (formData.adminCode !== secretKey) {
+                setError("Invalid Department Access Code")
+                return
+            }
+        }
+
         setLoading(true)
-        await new Promise(resolve => setTimeout(resolve, 1500))
+        try {
+            // 1. Create User in Firebase Auth
+            const userCredential = await signup(formData.email, formData.password)
+            const user = userCredential.user
+
+            // 2. Create User Document in Firestore
+            await setDoc(doc(db, "users", user.uid), {
+                uid: user.uid,
+                name: formData.name,
+                email: formData.email,
+                role: role,
+                studentId: role === "student" ? formData.studentId : null,
+                adminCode: role === "faculty" ? formData.adminCode : null,
+                createdAt: serverTimestamp(),
+            })
+
+            router.push("/auth/login")
+        } catch (err) {
+            console.error("Registration failed", err)
+            setError(err.message || "Failed to create account")
+        }
         setLoading(false)
-        router.push("/auth/login")
     }
 
     return (
@@ -70,6 +115,11 @@ export function RegisterForm() {
             </CardHeader>
 
             <CardContent>
+                {error && (
+                    <div className="bg-destructive/15 text-destructive text-sm p-3 rounded-md mb-4 text-center">
+                        {error}
+                    </div>
+                )}
                 <form onSubmit={handleSubmit}>
                     {/* Step 1: Role Selection */}
                     {step === 1 && (

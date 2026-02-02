@@ -2,14 +2,16 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ArrowRight, LayoutDashboard, GraduationCap } from "lucide-react"
 
+import Image from "next/image"
+
 export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
       {/* Navigation */}
       <header className="px-4 lg:px-6 h-16 flex items-center border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
         <Link className="flex items-center justify-center gap-2" href="#">
-          <div className="bg-primary text-primary-foreground p-1.5 rounded-lg shadow-lg">
-            <LayoutDashboard className="h-5 w-5" />
+          <div className="relative w-8 h-8">
+            <Image src="/logo.png" alt="InfraTrack" fill className="object-contain" />
           </div>
           <span className="font-bold text-xl tracking-tight text-foreground">InfraTrack</span>
         </Link>
@@ -96,8 +98,8 @@ export default function Home() {
       {/* Professional Footer */}
       <footer className="flex flex-col gap-4 sm:flex-row py-8 w-full shrink-0 items-center px-4 md:px-6 border-t bg-muted/10">
         <div className="flex items-center gap-2">
-          <div className="bg-primary/10 p-1 rounded">
-            <LayoutDashboard className="h-4 w-4 text-primary" />
+          <div className="relative w-5 h-5">
+            <Image src="/logo.png" alt="InfraTrack" fill className="object-contain" />
           </div>
           <p className="text-sm font-semibold text-foreground">InfraTrack</p>
         </div>

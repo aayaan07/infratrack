@@ -1,11 +1,17 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { AlertCircle, CheckCircle2, Clock, Timer } from "lucide-react"
 
-export function DashboardStats() {
+export function DashboardStats({ complaints = [] }) {
+    // Calculate stats
+    const total = complaints.length
+    const pending = complaints.filter(c => c.status === "Pending").length
+    const inProgress = complaints.filter(c => c.status === "In Progress").length
+    const resolved = complaints.filter(c => c.status === "Resolved" || c.status === "Closed").length
+
     const stats = [
         {
             title: "Pending",
-            value: "2",
+            value: pending,
             description: "Awaiting acknowledgment",
             icon: Clock,
             color: "text-amber-500",
@@ -13,7 +19,7 @@ export function DashboardStats() {
         },
         {
             title: "In Progress",
-            value: "1",
+            value: inProgress,
             description: "Currently being resolved",
             icon: Timer,
             color: "text-blue-500",
@@ -21,7 +27,7 @@ export function DashboardStats() {
         },
         {
             title: "Resolved",
-            value: "14",
+            value: resolved,
             description: "Successfully closed",
             icon: CheckCircle2,
             color: "text-primary",
@@ -29,7 +35,7 @@ export function DashboardStats() {
         },
         {
             title: "Total Reported",
-            value: "17",
+            value: total,
             description: "Issues reported this semester",
             icon: AlertCircle,
             color: "text-muted-foreground",

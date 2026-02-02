@@ -27,17 +27,19 @@ const adminLinks = [
     { name: "Stats", href: "/admin/stats", icon: BarChart },
 ]
 
+import Image from "next/image"
+
 export function Sidebar({ role = "student" }) {
     const pathname = usePathname()
     const links = role === "admin" ? adminLinks : studentLinks
 
     return (
         <div className="flex flex-col h-full bg-card border-r w-64">
-            <div className="p-6 border-b flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold shadow-sm">
-                    I
+            <div className="p-6 border-b flex items-center gap-3">
+                <div className="relative w-8 h-8">
+                    <Image src="/logo.png" alt="InfraTrack" fill className="object-contain" />
                 </div>
-                <span className="font-bold text-lg tracking-tight">Infra Portal</span>
+                <span className="font-bold text-lg tracking-tight">InfraTrack</span>
             </div>
 
             <div className="flex-1 py-6 px-3 space-y-1">

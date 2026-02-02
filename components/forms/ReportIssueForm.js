@@ -15,32 +15,88 @@ import {
 } from "@/components/ui/select"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Upload, X } from "lucide-react"
+import { uploadImage } from "@/actions/upload"
+import { db } from "@/lib/firebase"
+import { collection, addDoc, serverTimestamp } from "firebase/firestore"
+import { useAuth } from "@/context/AuthContext"
 
 export function ReportIssueForm() {
     const router = useRouter()
     const [loading, setLoading] = useState(false)
     const [images, setImages] = useState([])
+    const [files, setFiles] = useState([])
+    const { currentUser } = useAuth()
+
+    // Form State
+    const [category, setCategory] = useState("")
+    const [priority, setPriority] = useState("")
+    const [title, setTitle] = useState("")
+    const [building, setBuilding] = useState("")
+    const [floor, setFloor] = useState("")
+    const [room, setRoom] = useState("")
+    const [description, setDescription] = useState("")
+    const [anonymous, setAnonymous] = useState(false)
+
+    // Safety check for user
+    if (!currentUser) {
+        // Ideally show a loading or redirect
+    }
 
     const handleImageUpload = (e) => {
-        const files = Array.from(e.target.files)
-        if (files.length > 0) {
+        const selectedFiles = Array.from(e.target.files)
+        if (selectedFiles.length > 0) {
             // Mock preview URLs
-            const newImages = files.map(file => URL.createObjectURL(file))
+            const newImages = selectedFiles.map(file => URL.createObjectURL(file))
             setImages(prev => [...prev, ...newImages])
+            setFiles(prev => [...prev, ...selectedFiles])
         }
     }
 
     const removeImage = (index) => {
         setImages(prev => prev.filter((_, i) => i !== index))
+        setFiles(prev => prev.filter((_, i) => i !== index))
     }
 
     const handleSubmit = async (e) => {
         e.preventDefault()
         setLoading(true)
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 1500))
-        setLoading(false)
-        router.push("/student/dashboard")
+
+        try {
+            // 1. Upload Images
+            const uploadedUrls = []
+            for (const file of files) {
+                const formData = new FormData()
+                formData.append("file", file)
+                const url = await uploadImage(formData)
+                uploadedUrls.push(url)
+            }
+
+            // 2. Save Complaint to Firestore
+            await addDoc(collection(db, "complaints"), {
+                userId: anonymous ? "anonymous" : (currentUser?.uid || "unknown"),
+                userEmail: anonymous ? "anonymous" : (currentUser?.email || "unknown"),
+                category,
+                priority,
+                title,
+                location: {
+                    building,
+                    floor,
+                    room
+                },
+                description,
+                images: uploadedUrls,
+                status: "pending",
+                createdAt: serverTimestamp(),
+                anonymous
+            })
+
+            router.push("/student/dashboard")
+        } catch (error) {
+            console.error("Error submitting complaint:", error)
+            alert("Failed to submit complaint. Please try again.")
+        } finally {
+            setLoading(false)
+        }
     }
 
     return (
@@ -57,7 +113,7 @@ export function ReportIssueForm() {
                     <div className="grid sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="category">Category</Label>
-                            <Select required>
+                            <Select value={category} onValueChange={setCategory} required>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Select Category" />
                                 </SelectTrigger>
@@ -73,7 +129,7 @@ export function ReportIssueForm() {
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="priority">Priority</Label>
-                            <Select required>
+                            <Select value={priority} onValueChange={setPriority} required>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Select Priority" />
                                 </SelectTrigger>
@@ -89,16 +145,37 @@ export function ReportIssueForm() {
 
                     <div className="space-y-2">
                         <Label htmlFor="title">Issue Title</Label>
-                        <Input id="title" placeholder="e.g. Broken Fan" required />
+                        <Input
+                            id="title"
+                            placeholder="e.g. Broken Fan"
+                            value={title}
+                            onChange={(e) => setTitle(e.target.value)}
+                            required
+                        />
                     </div>
 
                     {/* Location Details */}
                     <div className="space-y-2">
                         <Label>Location</Label>
                         <div className="grid grid-cols-3 gap-2">
-                            <Input placeholder="Building Name" required />
-                            <Input placeholder="Floor" required />
-                            <Input placeholder="Room No." required />
+                            <Input
+                                placeholder="Building Name"
+                                value={building}
+                                onChange={(e) => setBuilding(e.target.value)}
+                                required
+                            />
+                            <Input
+                                placeholder="Floor"
+                                value={floor}
+                                onChange={(e) => setFloor(e.target.value)}
+                                required
+                            />
+                            <Input
+                                placeholder="Room No."
+                                value={room}
+                                onChange={(e) => setRoom(e.target.value)}
+                                required
+                            />
                         </div>
                     </div>
 
@@ -109,6 +186,8 @@ export function ReportIssueForm() {
                             id="description"
                             placeholder="Describe the issue in detail..."
                             className="min-h-[120px]"
+                            value={description}
+                            onChange={(e) => setDescription(e.target.value)}
                             required
                         />
                     </div>
@@ -139,7 +218,13 @@ export function ReportIssueForm() {
 
                     {/* Anonymous Toggle */}
                     <div className="flex items-center space-x-2">
-                        <input type="checkbox" id="anonymous" className="rounded border-gray-300 text-primary focus:ring-primary" />
+                        <input
+                            type="checkbox"
+                            id="anonymous"
+                            checked={anonymous}
+                            onChange={(e) => setAnonymous(e.target.checked)}
+                            className="rounded border-gray-300 text-primary focus:ring-primary"
+                        />
                         <Label htmlFor="anonymous" className="font-normal">Report anonymously</Label>
                     </div>
 

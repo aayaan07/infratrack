@@ -55,9 +55,15 @@ export default function ComplaintTimelinePage() {
         }
 
         setIsSubmitting(true)
-        await new Promise(resolve => setTimeout(resolve, 800)) // Simulate network
-        submitFeedback(id, { rating, comment, date: new Date().toISOString().split('T')[0] })
-        setIsSubmitting(false)
+        try {
+            await new Promise(resolve => setTimeout(resolve, 800)) // Simulate network
+            await submitFeedback(id, { rating, comment, date: new Date().toISOString().split('T')[0] })
+        } catch (error) {
+            alert("Failed to submit feedback. Please try again.")
+            console.error(error)
+        } finally {
+            setIsSubmitting(false)
+        }
     }
 
     return (
@@ -191,7 +197,11 @@ export default function ComplaintTimelinePage() {
                             <span className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Location</span>
                             <div className="flex items-start gap-2 mt-1">
                                 <MapPin className="w-4 h-4 text-muted-foreground mt-0.5" />
-                                <p className="text-sm">{complaint.location}</p>
+                                <p className="text-sm">
+                                    {typeof complaint.location === 'object'
+                                        ? `${complaint.location?.building || ''} ${complaint.location?.floor ? `, ${complaint.location.floor}` : ''} ${complaint.location?.room ? `, ${complaint.location.room}` : ''}`
+                                        : complaint.location}
+                                </p>
                             </div>
                         </div>
 

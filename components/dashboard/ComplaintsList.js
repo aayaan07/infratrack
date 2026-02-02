@@ -109,12 +109,12 @@ export function ComplaintsList({ isAdmin = false }) {
                                 <div className="flex flex-col sm:flex-row sm:items-center text-sm text-muted-foreground gap-3 mt-2">
                                     <span className="flex items-center">
                                         <MapPin className="w-3.5 h-3.5 mr-1.5" />
-                                        {complaint.location}
+                                        {complaint.location?.building || "Unknown Location"}
                                     </span>
                                     <span className="hidden sm:inline text-border">|</span>
                                     <span className="flex items-center">
                                         <Calendar className="w-3.5 h-3.5 mr-1.5" />
-                                        Reported on {complaint.date}
+                                        Reported on {complaint.createdAt ? new Date(complaint.createdAt).toLocaleDateString() : complaint.date}
                                     </span>
                                 </div>
                                 <div className="mt-4 flex justify-end">
