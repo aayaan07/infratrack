@@ -16,6 +16,10 @@ export async function submitComplaint(prevState, formData) {
     let imageUrl = null
 
     try {
+        if (!db) {
+            return { message: "Database not initialized", success: false }
+        }
+
         // Upload image to Cloudinary if provided
         if (imageFile && imageFile.size > 0) {
             const arrayBuffer = await imageFile.arrayBuffer()

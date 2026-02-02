@@ -21,20 +21,28 @@ export function AuthProvider({ children }) {
     const [loading, setLoading] = useState(true);
 
     function signup(email, password) {
+        if (!auth) return Promise.reject(new Error("Firebase not initialized"));
         return createUserWithEmailAndPassword(auth, email, password);
     }
 
     function login(email, password) {
+        if (!auth) return Promise.reject(new Error("Firebase not initialized"));
         return signInWithEmailAndPassword(auth, email, password);
     }
 
     function logout() {
+        if (!auth) return Promise.reject(new Error("Firebase not initialized"));
         return signOut(auth);
     }
 
     const [userData, setUserData] = useState(null)
 
     useEffect(() => {
+        if (!auth) {
+            setLoading(false);
+            return;
+        }
+
         const unsubscribe = onAuthStateChanged(auth, (user) => {
             setCurrentUser(user);
 

@@ -24,6 +24,11 @@ export function ComplaintProvider({ children }) {
 
     // Real-time Fetch from Firestore
     useEffect(() => {
+        if (!db) {
+            console.warn("Firestore not initialized");
+            setLoading(false);
+            return;
+        }
         const q = query(collection(db, "complaints"), orderBy("createdAt", "desc"))
 
         const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -47,6 +52,7 @@ export function ComplaintProvider({ children }) {
 
     // Add Complaint (Helper - though ReportIssueForm does this directly usually)
     const addComplaint = async (newComplaint) => {
+        if (!db) return Promise.reject(new Error("Firestore not initialized"));
         try {
             await addDoc(collection(db, "complaints"), {
                 ...newComplaint,
@@ -70,6 +76,7 @@ export function ComplaintProvider({ children }) {
     }
 
     const updateStatus = async (id, status, notes = "") => {
+        if (!db) return;
         try {
             const complaintRef = doc(db, "complaints", id)
             const timestamp = new Date().toISOString().split('T')[0] // Use consistent format
@@ -108,6 +115,7 @@ export function ComplaintProvider({ children }) {
     }
 
     const updatePriority = async (id, priority) => {
+        if (!db) return;
         try {
             const complaintRef = doc(db, "complaints", id)
             const timestamp = new Date().toISOString().split('T')[0]
@@ -128,6 +136,7 @@ export function ComplaintProvider({ children }) {
     }
 
     const addComment = async (id, author, text) => {
+        if (!db) return;
         try {
             const complaintRef = doc(db, "complaints", id)
             const timestamp = new Date().toISOString().split('T')[0]
@@ -148,6 +157,7 @@ export function ComplaintProvider({ children }) {
     // Since we are not strictly using "addTimelineEvent" generically in the old code, 
     // we can keep a generic one too if needed.
     const addTimelineEvent = async (id, event) => {
+        if (!db) return;
         try {
             const complaintRef = doc(db, "complaints", id)
             await updateDoc(complaintRef, {
@@ -162,6 +172,7 @@ export function ComplaintProvider({ children }) {
     }
 
     const submitFeedback = async (id, feedbackData) => {
+        if (!db) return Promise.reject(new Error("Firestore not initialized"));
         try {
             const complaintRef = doc(db, "complaints", id)
             await updateDoc(complaintRef, {
