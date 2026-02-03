@@ -1,4 +1,4 @@
-# InfraTrack 🚀
+# InfraTrack by Team FOREX
 
 InfraTrack is a comprehensive Complaint Management System designed for IILM University. It streamlines the process of reporting, tracking, and resolving infrastructure-related issues within the campus.
 
